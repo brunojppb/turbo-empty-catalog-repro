@@ -1,5 +1,7 @@
 # turbo finds 0 packages when `pnpm-workspace.yaml` has an empty `catalog:` key
 
+Reported upstream as [vercel/turborepo#15569](https://github.com/vercel/turborepo/issues/15569).
+
 This is a minimal reproduction for a Turborepo bug. It is the `with-shell-commands` example from `npx create-turbo@canary -e with-shell-commands`, with one change: the last line of `pnpm-workspace.yaml` is `catalog:` with no value.
 
 ```yaml
