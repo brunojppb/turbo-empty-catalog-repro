@@ -1,3 +1,33 @@
+# turbo finds 0 packages when `pnpm-workspace.yaml` has an empty `catalog:` key
+
+This is a minimal reproduction for a Turborepo bug. It is the `with-shell-commands` example from `npx create-turbo@canary -e with-shell-commands`, with one change: the last line of `pnpm-workspace.yaml` is `catalog:` with no value.
+
+```yaml
+packages:
+  - apps/*
+  - packages/*
+catalog:
+```
+
+The second commit holds that change and nothing else.
+
+## Steps
+
+1. Run `pnpm install`. It succeeds.
+2. Run `pnpm exec turbo ls`. turbo 2.11.17-canary.2 prints `0 no packages (pnpm9)`.
+3. Run `pnpm exec turbo ls -vv`. The debug log shows the cause:
+   `unable to read pnpm-workspace.yaml: YAML parsing error: catalog must be a map of package versions`
+4. Change the last line to `catalog: {}` and run `pnpm exec turbo ls` again. It lists all 5 packages.
+
+To see the last good version, set `turbo` to `2.11.14` in `package.json`, run `pnpm install`, and run `pnpm exec turbo ls`. It lists all 5 packages with the bare `catalog:` key.
+
+| turbo | bare `catalog:` | `catalog: {}` |
+| --- | --- | --- |
+| 2.11.14 | 5 packages | 5 packages |
+| 2.11.15-canary.2 and later, up to 2.11.17-canary.2 | **0 packages** | 5 packages |
+
+---
+
 # Turborepo starter with shell commands
 
 This Turborepo starter is maintained by the Turborepo core team. This template is great for issue reproductions and exploring building task graphs without frameworks.
